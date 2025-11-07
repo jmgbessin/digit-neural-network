@@ -84,8 +84,8 @@ class MLP(nn.Module):
         # Second hidden layer to output layer
         self.output_layer = nn.Linear(hidden_size2, num_classes)
         
-    # usually pytorch expects this function to be called forward unless you manually call it later
-    def forward_pass(self, x):
+    # pytorch expects this function to be called forward
+    def forward(self, x):
         """
         Forward pass through the network.
         
@@ -151,7 +151,7 @@ def train_model(model, train_loader, criterion, optimizer, num_epochs):
         running_loss = 0.0
         
         # train loader is a list of tuple tensors: image tensors and label tensors
-        for i, (images, label) in enumerate(train_loader):
+        for i, (images, labels) in enumerate(train_loader):
             images = images.to(device)
             labels = labels.to(device)
             
