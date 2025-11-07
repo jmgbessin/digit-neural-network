@@ -185,3 +185,48 @@ def train_model(model, train_loader, criterion, optimizer, num_epochs):
 
 train_losses = train_model(model, train_loader, criterion, optimizer, num_epochs)
 
+def evaluate_model(model, test_loader):
+    """
+    Evaluate the model on the test data
+    
+    Args:
+        model (nn.Module): the neural network model
+        test_loader (Dataloader): Dataloader for test data
+        
+    Returns:
+        float: Accuracy of the model on the test data
+    """
+    
+    # set model to evaluation mode
+    # important because specific layers - that I don't use - behave differently
+    # in training vs testing
+    model.eval()
+    
+    correct = 0
+    total = 0
+    
+    # without this statement, pytorch computes gradients during forward pass
+    # operations like matrix multiplications are still run during forward pass
+    # but they are not tracked in order to produce a gradient
+    # this saves memory
+    with torch.no_grad():
+        for images, labels in test_loader:
+            images = images.to(device)
+            labels = labels.to(device)
+            
+            # forward pass
+            out = model(images)
+            
+            # predicted labels - ditches value and retains index
+            _, predicted = torch.max(out.data, 1)
+            
+            total += labels.size(0)
+            # item converts number from sum() to plain python scalar
+            correct += (predicted == labels).sum().item()
+            
+    accuracy = 100 * correct / total
+    print(f'Test Accuracy: {accuracy:.2f}%')
+    return accuracy
+
+evaluate_model(model, test_loader=test_loader)
+        
